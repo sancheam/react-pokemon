@@ -1,4 +1,5 @@
 import React from "react";
+import PropTypes from "prop-types";
 
 const Pagination = ({ postsPerPage, totalPosts, paginate, currentPage }) => {
   const pageNumbers = [];
@@ -7,7 +8,7 @@ const Pagination = ({ postsPerPage, totalPosts, paginate, currentPage }) => {
   }
 
   return (
-    <nav className="navigation_wrapper">
+    <nav className="navigation_wrapper" aria-label="Pokemon pagination">
       <ul className="pagination">
         {pageNumbers.map((number) => (
           <li
@@ -16,18 +17,26 @@ const Pagination = ({ postsPerPage, totalPosts, paginate, currentPage }) => {
               currentPage === number ? "page-item active" : "page-item"
             }
           >
-            <a
+            <button
               onClick={() => paginate(number)}
-              href="javascript:"
               className="page-link"
+              aria-label={`Go to page ${number}`}
+              aria-current={currentPage === number ? "page" : undefined}
             >
               {number}
-            </a>
+            </button>
           </li>
         ))}
       </ul>
     </nav>
   );
+};
+
+Pagination.propTypes = {
+  postsPerPage: PropTypes.number.isRequired,
+  totalPosts: PropTypes.number.isRequired,
+  paginate: PropTypes.func.isRequired,
+  currentPage: PropTypes.number.isRequired,
 };
 
 export default Pagination;

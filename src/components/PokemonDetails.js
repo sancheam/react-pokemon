@@ -1,61 +1,115 @@
 import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import Header from "./common_files/Header";
 import Footer from "./common_files/Footer";
 
 const PokemonDetails = () => {
-  const [singlepoke, setSinglepoke] = useState([]);
-  const [pokemonType, setPokemonType] = useState("");
-  const [numberOfGame, setNumberOfGame] = useState([]);
-  const [image, setImage] = useState(null);
+  const [singlepoke, setSinglepoke] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const location = useLocation();
 
   useEffect(() => {
-    const fetchSinglePost = () => {
-      fetch(`https://pokeapi.co/api/v2${location.pathname}`)
-        .then((singlepoke) => {
-          return singlepoke.json();
-        })
-        .then((data) => {
-          console.log(data);
-          setSinglepoke(data);
-          setPokemonType(data.types[0].type.name);
-          setNumberOfGame(data.game_indices);
-          setImage(data.sprites["front_default"]);
-        });
+    const fetchSinglePost = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const response = await fetch(`https://pokeapi.co/api/v2${location.pathname}`);
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        setSinglepoke(data);
+      } catch (err) {
+        console.error("Error fetching Pokemon details:", err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
     };
+
     fetchSinglePost();
-  }, []);
+  }, [location.pathname]);
+
+  if (loading) {
+    return (
+      <div className="app-container">
+        <Header />
+        <div className="text-center my-5">
+          <div className="spinner-border" role="status">
+            <span className="visually-hidden">Loading...</span>
+          </div>
+          <p>Loading Pokemon details...</p>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="app-container">
+        <Header />
+        <div className="alert alert-danger" role="alert">
+          Error loading Pokemon details: {error}
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!singlepoke) {
+    return null;
+  }
+
+  const pokemonType = singlepoke.types?.[0]?.type?.name || "Unknown";
+  const numberOfGames = singlepoke.game_indices?.length || 0;
+  const image = singlepoke.sprites?.front_default || "";
 
   return (
     <div className="app-container">
       <Header />
 
       <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-          <li class="breadcrumb-item active" aria-current="page">
-            <a href="#">← Back to all Pokemons</a>
+        <ol className="breadcrumb">
+          <li className="breadcrumb-item active" aria-current="page">
+            <Link to="/">← Back to all Pokemons</Link>
           </li>
         </ol>
       </nav>
 
       <div className="card_single_container">
-        <div className="card card_single">
+        <article className="card card_single">
           <div className="img_single">
-            <img src={image} alt={singlepoke.name} className="card-img-top" />
+            <img
+              src={image}
+              alt={`${singlepoke.name} sprite`}
+              className="card-img-top"
+            />
           </div>
           <div className="card-body">
-            <h5 className="card-title">Name: {singlepoke.name}</h5>
+            <h1 className="card-title" style={{ textTransform: "capitalize" }}>
+              {singlepoke.name}
+            </h1>
           </div>
           <ul className="list-group list-group-flush">
-            <li className="list-group-item"> Type: {pokemonType} </li>
-            <li className="list-group-item"> Height: {singlepoke.height} </li>
             <li className="list-group-item">
-              Game Indices : {numberOfGame.length}{" "}
+              <strong>Type:</strong> {pokemonType}
             </li>
-            <li className="list-group-item">Order: {singlepoke.order}</li>
+            <li className="list-group-item">
+              <strong>Height:</strong> {singlepoke.height}
+            </li>
+            <li className="list-group-item">
+              <strong>Game Indices:</strong> {numberOfGames}
+            </li>
+            <li className="list-group-item">
+              <strong>Order:</strong> {singlepoke.order}
+            </li>
           </ul>
-        </div>
+        </article>
       </div>
 
       <Footer />

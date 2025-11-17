@@ -1,6 +1,53 @@
-# Getting Started with Create React App
+# React Pokemon App
+
+A React application for browsing and viewing Pokemon details using the PokeAPI.
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+
+## Features
+
+- 🔍 **Search Functionality** - Search for Pokemon by name
+- 📄 **Pagination** - Browse through Pokemon with easy pagination
+- 📱 **Responsive Design** - Works on all device sizes
+- ♿ **Accessibility** - ARIA labels and semantic HTML for better accessibility
+- 🎨 **Modern UI** - Clean and intuitive interface
+- 💾 **Persistent State** - Remembers your last viewed page
+
+## Recent Improvements
+
+This branch includes the following enhancements:
+
+### Performance Optimizations
+- Fixed async forEach issue by using `Promise.all()` for parallel API requests
+- Implemented `useMemo` for efficient search filtering
+- Added `useCallback` to prevent unnecessary re-renders
+- Optimized component rendering with proper React patterns
+
+### Code Quality
+- Added PropTypes validation for all components
+- Improved error handling with try-catch blocks
+- Added loading states for better UX
+- Fixed ESLint warnings (href, class vs className)
+- Replaced array index keys with unique Pokemon IDs
+
+### Accessibility Improvements
+- Added proper ARIA labels to interactive elements
+- Converted divs to semantic HTML (article, section, nav)
+- Improved image alt text descriptions
+- Added aria-current for pagination
+- Better keyboard navigation support
+
+### New Features
+- Search bar to filter Pokemon by name
+- Error boundary handling
+- Loading spinners for async operations
+- Better empty state handling
+
+### Bug Fixes
+- Fixed React Router Link usage in breadcrumb navigation
+- Fixed useEffect dependency warnings
+- Improved safe property access with optional chaining
+- Better state initialization from localStorage
 
 ## Available Scripts
 
